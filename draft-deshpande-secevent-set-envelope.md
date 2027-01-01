@@ -5,7 +5,7 @@ category: std
 docname: draft-deshpande-secevent-set-envelope-latest
 submissiontype: IETF
 v: 3
-area: Security
+area: "Security"
 author:
 - fullname: Apoorva Deshpande
   organization: Okta
@@ -62,7 +62,7 @@ Migration to post-quantum signatures makes compact delivery particularly importa
 
 Smaller messages can help Transmitters stay within Recipient byte limits during bursts. Each envelope also requires only one signature generation and verification. The format is independent of the signature algorithm. This example neither mandates ML-DSA nor assumes a particular processing speed.
 
-For N records and an encoded signature of S bytes, one envelope removes (N − 1) × S signature bytes before accounting for changes in headers, claims and framing. 
+For N records and an encoded signature of S bytes, one envelope removes (N − 1) × S signature bytes before accounting for changes in headers, claims and framing.
 
 This benefit comes at a cost. A Recipient cannot show a third party proof of one record without disclosing the signed envelope. Deployments that need independent verification should retain the individually signed mode.
 

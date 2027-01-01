@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>SET Envelope</title>
+<meta content="Apoorva Deshpande" name="author">
+<meta content="
+       This document defines the Security Event Token Envelope (SET Envelope), a signed envelope for delivering independent security events, including events about different subjects, under one issuer signature. It profiles the event claims of RFC 8417 and extends the multiple-SET push protocol with an alternative representation. The same envelope can be returned by a polling endpoint. Each record retains a stable identifier for acknowledgement, error reporting and retransmission. Signature verification applies to the complete envelope. Acceptance applies to individual records. 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="draft-deshpande-secevent-set-envelope-latest" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.2.1
+    natsort 8.4.0
+    platformdirs 4.14.9
+    pycountry 24.6.1
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
+-->
+<link href="draft-deshpande-secevent-set-envelope.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Lora SemiBold'), local('Lora-SemiBold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-semibold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --background-color: #fff;
+  --text-color: #222;
+  --title-color: #191919;
+  --link-color: #2a6496;
+  --highlight-color: #f9f9f9;
+  --line-color: #eee;
+  --pilcrow-weak: #ddd;
+  --pilcrow-strong: #bbb;
+  --small-font-size: 14.5px;
+  --font-mono: 'Oxygen Mono', monospace;
+  --font-title: "Sofia Sans Semi Condensed", sans-serif;
+  scrollbar-color: #bbb #eee;
+}
+body {
+  max-width: 600px;
+  margin: 75px auto;
+  padding: 0 5px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  font: 16px/22px "Lora", serif;
+  scroll-behavior: smooth;
+}
+
+.ears {
+  display: none;
+}
+
+/* headings */
+section {
+  clear: both;
+}
+.section-number {
+  padding-right: 0.5em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  font-weight: 680;
+  margin: 0.8em 0 0.3em;
+  font-size-adjust: 0.5;
+  color: var(--title-color);
+}
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
+}
+
+h1, h2, h3 {
+  font-size: 22px;
+  line-height: 27px;
+}
+h4, h5, h6 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* general structure */
+.author {
+  padding-bottom: 0.3em;
+  vertical-align: top;
+}
+#abstract+p {
+  font-size: 18px;
+  line-height: 24px;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
+}
+
+p {
+  padding: 0;
+  margin: 0.5em 0;
+  text-align: left;
+}
+div {
+  margin: 0;
+}
+.alignRight {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
+}
+svg {
+  display: block;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
+}
+.alignCenter {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 0.5em 2em;
+  & :is(ol, ul) {
+    margin-left: 1em;
+  }
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+  & li {
+    margin-top: 0.5em;
+  }
+}
+:is(ul, ol).compact, .ulCompact, .olCompact {
+  margin: 0 0 0 2em;
+  & li {
+    margin: 0;
+    & :first-child { margin-top: 0; }
+    & :last-child { margin-bottom: 0; }
+  }
+}
+
+/* definition lists */
+dl {
+  clear: left;
+  --indent: 3ch;
+  /* --indent: attr(indent ch); not supported in any browser, but we can dream */
+  &.olPercent {
+    --indent: 5ch;
+    & > dt {
+      min-width: calc(var(--indent) - 2ch);
+      float: none;
+    }
+  }
+
+  dl > dd > & {
+    margin-top: 0.5em;
+    margin-bottom: 0;
+  }
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
+}
+:is(dl.compact, .dlCompact) > dd {
+  margin-bottom: 0;
+  & > :is(:first-child, .break:first-child + *) {
+    margin-top: 0;
+  }
+  & > :is(:last-child) {
+    margin-bottom: 0;
+  }
+}
+:is(dd, span).break {
+  display: none;
+}
+
+/* links */
+a {
+  text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
+}
+.iref + a[href].internal {
+  color: var(--text-color);
+}
+a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
+  white-space: nowrap;
+}
+
+/* Figures */
+tt, code, pre {
+  background-color: var(--highlight-color);
+  font: 14px/22px var(--font-mono);
+}
+tt, code {
+  /* changing the font for inline elements leads to different ascender
+     and descender heights; as we want to retain baseline alignment,
+     remove leading to avoid altering the final height of lines
+     note: this fails if these blocks take an entire line,
+     a different solution would be great */
+  line-height: 0;
+}
+:is(h1, h2, h3, h4, h5, h6) :is(tt, code) {
+  font-size: 84%;
+}
+pre {
+  border: 1px solid var(--line-color);
+  font-size: 13.5px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  margin: 5px;
+  padding: 5px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0.5em 0;
+  padding: 0;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
+}
+figcaption, caption {
+  font-style: italic;
+  margin: 0.5em 1.5em;
+  text-align: left;
+  caption-side: bottom;
+}
+@media screen {
+  /* Auto-collapse boilerplate. */
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
+  }
+  pre, svg {
+    display: inline-block;
+    /* In the horizontal direction, sometimes people make over-sized figures.
+       Scrollbars for those is therefore necessary: auto adds them as necessary..
+       In the vertical direction, the line-height can combine with the font
+       asender/descender height to produce scrollbars: hidden avoids that. */
+    overflow: auto hidden;
+  }
+  pre {
+    max-width: 100%;
+    width: calc(100% - 22px - 1em);
+  }
+  svg {
+    max-width: calc(100% - 22px - 1em);
+  }
+  figure pre {
+    display: block;
+    width: calc(100% - 25px);
+  }
+  :is(pre, svg) + .pilcrow {
+    display: inline-block;
+    vertical-align: text-bottom;
+    padding-bottom: 8px;
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 0 2em;
+  font-style: italic;
+}
+blockquote {
+  margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
+}
+
+thead, tbody {
+  border: 1px solid var(--line-color);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px;
+}
+th {
+  background-color: var(--line-color);
+}
+:is(tr:nth-child(2n), thead+tbody > tr:nth-child(2n+1)) > td {
+  background-color: var(--background-color);
+}
+:is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
+  background-color: var(--highlight-color);
+}
+
+/* pilcrow */
+a.pilcrow {
+  margin-left: 3px;
+  opacity: 0.2;
+  user-select: none;
+  &[href] {
+    color: var(--pilcrow-weak);
+    &:hover { text-decoration: none; }
+  }
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-color);
+}
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: 600;
+  font-size: var(--small-font-size);
+}
+.role {
+  font-variant: all-small-caps;
+}
+sub, sup {
+  line-height: 1;
+  font-size: 80%;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: var(--small-font-size);
+  line-height: 18px;
+  --identifier-width: 15ch;
+  & dt {
+    width: var(--identifier-width);
+    min-width: var(--identifier-width);
+    clear: left;
+    float: left;
+    text-align: right;
+    margin-right: 1ch;
+  }
+  & dd {
+    margin: 0;
+    margin-left: calc(1em + var(--identifier-width)) !important;
+    min-width: 5em;
+  }
+  & .authors {
+    & .author {
+      display: inline-block;
+      margin-right: 1.5em;
+    }
+    & .org {
+      font-style: italic;
+    }
+  }
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #999;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+  & .prepared {
+    float: right;
+  }
+}
+
+/* table of contents */
+#toc {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+
+  & nav {
+    & ul {
+      margin: 0 0.5em 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      line-height: 1.3em;
+      margin: 2px 0;
+      padding-left: 1.2em;
+      text-indent: -1.2em;
+    }
+  }
+  & a.xref {
+    white-space: normal;
+  }
+}
+
+.references {
+  & > dt {
+    text-align: right;
+    font-weight: bold;
+    min-width: 10ch;
+    margin-right: 1.5ch;
+    &:target::before {
+      content: "⇒";
+      margin: 0 10px 0 -25px;
+    }
+  }
+  & > dd {
+    margin-left: 12ch !important;
+    overflow: visible;
+    & .refInstance {
+      margin-bottom: 0.8em;
+    }
+    & .ascii {
+      margin-bottom: 0.25em;
+    }
+  }
+}
+
+#rfc\.index\.index + ul {
+  margin-left: 0;
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  max-width: 20em;
+  margin: 1em auto 1em 0;
+
+  & .nameRole {
+    font-weight: 700;
+    margin-left: 0;
+  }
+  & .label {
+    margin: 0.5em 0;
+  }
+  & .type {
+    display: none;
+  }
+  & .alternative-contact {
+    margin: 0.5em 0 0.25em 0;
+  }
+  & .non-ascii {
+    margin: 0 0 0 2em;
+  }
+  & div.left {
+    text-align: left;
+  }
+  & div.right {
+    text-align: right;
+  }
+}
+
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+@media (min-width: 500px) {
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
+  }
+}
+
+/* Comments */
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
+}
+.cref {
+  background-color: rgba(249, 232, 105, 0.3);
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+
+@media screen {
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
+      }
+    }
+    & a.toplink {
+      float: right;
+    }
+  }
+}
+@media not screen {
+  #toc a.toplink {
+    display: none;
+  }
+}
+
+
+/* TOC layout for smaller screens */
+@media screen and (max-width: 929px) {
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 1px 0 0 0;
+    margin: 0;
+    border-bottom: 1px solid #ccc;
+    opacity: 0.6;
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
+    }
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
+  }
+}
+
+/* TOC layout for wide screens */
+@media screen and (min-width: 930px) {
+  body {
+    padding-right: 360px;
+    padding-right: calc(min(180px + 20%, 500px));
+  }
+  #toc {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    right: calc(50vw - 480px);
+    width: 312px;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc {
+    page-break-before: always;
+    border-top: none;
+    padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
+  }
+  figure, pre, .vcard {
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  :is(h2, h3, h4, h5, h6)+*, dd {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+}
+
+/* Dark mode. */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background-color: #121212;
+  --text-color: #f0f0f0;
+  --title-color: #fff;
+  --link-color: #4da4f0;
+  --highlight-color: #282828;
+  --line-color: #444;
+  --pilcrow-weak: #444;
+  --pilcrow-strong: #666;
+  scrollbar-color: #777 #333;
+}
+}
+
+/* SVG Trick: a prefix match works because only black and white are allowed */
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
+}
+</style>
+
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">SET Envelope</td>
+<td class="right">January 2027</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Deshpande</td>
+<td class="center">Expires 5 July 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">Network Working Group</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-deshpande-secevent-set-envelope-latest</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2027-01-01" class="published">1 January 2027</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Standards Track</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-07-05">5 July 2027</time></dd>
+<dt class="label-authors">Author:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">A. Deshpande</div>
+<div class="org">Okta</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">SET Envelope</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">This document defines the Security Event Token Envelope (SET Envelope), a signed envelope for delivering independent security events, including events about different subjects, under one issuer signature. It profiles the event claims of RFC 8417 and extends the multiple-SET push protocol with an alternative representation. The same envelope can be returned by a polling endpoint. Each record retains a stable identifier for acknowledgement, error reporting and retransmission. Signature verification applies to the complete envelope. Acceptance applies to individual records.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<section class="note rfcEditorRemove" id="section-note.1">
+      <h2 id="name-discussion-venues">
+<a href="#name-discussion-venues" class="section-name selfRef">Discussion Venues</a>
+      </h2>
+<p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
+<p id="section-note.1-2">Discussion of this document takes place on the
+    Security Events Working Group mailing list (id-event@ietf.org),
+    which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/id-event/">https://mailarchive.ietf.org/arch/browse/id-event/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">Source for this draft and an issue tracker can be found at
+    <span><a href="https://github.com/appsdesh/set-envelope">https://github.com/appsdesh/set-envelope</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 5 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2027 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-relationship-to-existing-sp" class="internal xref">Relationship to existing specifications</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
+                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-conventions" class="internal xref">Conventions</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-establishing-a-delivery-rel" class="internal xref">Establishing a delivery relationship</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-set-envelope" class="internal xref">SET Envelope</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
+                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-protected-header-and-claims" class="internal xref">Protected header and claims</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
+                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-event-records-and-identifie" class="internal xref">Event records and identifiers</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-caep-example" class="internal xref">CAEP example</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-validation-and-disposition" class="internal xref">Validation and disposition</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-multiple-event-push" class="internal xref">Multiple-event push</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-request" class="internal xref">Request</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-accepted-request" class="internal xref">Accepted request</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-rejected-request" class="internal xref">Rejected request</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-poll-delivery" class="internal xref">Poll delivery</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-reliability-flow-control-an" class="internal xref">Reliability, flow control and retention</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-application-to-shared-signa" class="internal xref">Application to Shared Signals</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-security-considerations" class="internal xref">Security considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-iana-considerations" class="internal xref">IANA considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.1">
+                <p id="section-toc.1-1.11.2.1.1"><a href="#section-11.1" class="auto internal xref">11.1</a>.  <a href="#name-set-envelope-media-type" class="internal xref">SET Envelope media type</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.2">
+                <p id="section-toc.1-1.11.2.2.1"><a href="#section-11.2" class="auto internal xref">11.2</a>.  <a href="#name-other-registries" class="internal xref">Other registries</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
+                <p id="section-toc.1-1.12.2.1.1"><a href="#section-12.1" class="auto internal xref">12.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
+                <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-questions-for-working-group" class="internal xref">Questions for working group review</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-acknowledgements" class="internal xref">Acknowledgements</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">A single administrative action may revoke thousands of sessions. A Transmitter can put independently signed Security Event Tokens (SETs) in one HTTP request using <span>[<a href="#MULTI" class="cite xref">MULTI</a>]</span>. This saves HTTP exchanges but still requires one signature per SET. When signatures account for most of the transmitted bytes, grouping the requests alone provides limited relief.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">Migration to post-quantum signatures makes compact delivery particularly important. For example, an ML-DSA-44 signature occupies 2,420 octets <span>[<a href="#FIPS204" class="cite xref">FIPS204</a>]</span>. Its unpadded base64url representation occupies 3,227 octets in a compact JWS. For a burst of 1,000 revocations, individually signed SETs devote 3,227,000 octets to signatures alone. One SET Envelope carrying those records uses 3,227 signature octets, saving approximately 3.22 MB before transport compression. These figures describe signature fields only. Actual message sizes depend on the event data, headers and framing.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Smaller messages can help Transmitters stay within Recipient byte limits during bursts. Each envelope also requires only one signature generation and verification. The format is independent of the signature algorithm. This example neither mandates ML-DSA nor assumes a particular processing speed.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">For N records and an encoded signature of S bytes, one envelope removes (N − 1) × S signature bytes before accounting for changes in headers, claims and framing.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">This benefit comes at a cost. A Recipient cannot show a third party proof of one record without disclosing the signed envelope. Deployments that need independent verification should retain the individually signed mode.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<div id="relationship-to-existing-specifications">
+<section id="section-1.1">
+        <h3 id="name-relationship-to-existing-sp">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-relationship-to-existing-sp" class="section-name selfRef">Relationship to existing specifications</a>
+        </h3>
+<p id="section-1.1-1"><span>[<a href="#RFC8417" class="cite xref">RFC8417</a>]</span> Sections 2 and 2.2 describe a SET about one logical event. Multiple event identifiers can describe related aspects of that event. Independent events cannot share that claim, even if they concern the same subject. <span>[<a href="#RFC8417" class="cite xref">RFC8417</a>]</span> also uses “envelope” for the top-level claims of a SET. This document uses <strong>SET Envelope</strong> for a signed JWT containing shared claims and an array of event records.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1-2">The record model profiles <span>[<a href="#RFC8417" class="cite xref">RFC8417</a>]</span> claims. Neither the enclosing JWS nor an extracted record is a standalone <span>[<a href="#RFC8417" class="cite xref">RFC8417</a>]</span> SET. A record has no independent JOSE header or signature. The shared claims apply to every record. The outer JWT uses a distinct type. This specification does not update <span>[<a href="#RFC8417" class="cite xref">RFC8417</a>]</span> or change the behavior of existing <span>[<a href="#RFC8935" class="cite xref">RFC8935</a>]</span>, <span>[<a href="#RFC8936" class="cite xref">RFC8936</a>]</span> or <span>[<a href="#MULTI" class="cite xref">MULTI</a>]</span> endpoints.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="conventions">
+<section id="section-1.2">
+        <h3 id="name-conventions">
+<a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-conventions" class="section-name selfRef">Conventions</a>
+        </h3>
+<p id="section-1.2-1">BCP 14 (<span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> and <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span>) applies to uppercase requirement words only. Issuer, Transmitter and Recipient have the meanings in <span>[<a href="#RFC8417" class="cite xref">RFC8417</a>]</span> and <span>[<a href="#RFC8935" class="cite xref">RFC8935</a>]</span>. A Receiver in <span>[<a href="#SSF" class="cite xref">SSF</a>]</span> is a Recipient. A feed is one prearranged delivery relationship. A delivery unit is an individual SET in ordinary mode or a record in envelope mode.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="establishing-a-delivery-relationship">
+<section id="section-2">
+      <h2 id="name-establishing-a-delivery-rel">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-establishing-a-delivery-rel" class="section-name selfRef">Establishing a delivery relationship</a>
+      </h2>
+<p id="section-2-1">Peers MUST agree on the endpoint, direction, representation, authenticated peer identities, authorized issuer, audience, feed identifier, event profiles, signing policy, time tolerances and retry horizon before delivery. Discovery is outside scope. Each endpoint and credential combination MUST select exactly one feed and representation. A Recipient MAY support both representations on separately configured endpoints.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-2-2.1">
+          <p id="section-2-2.1.1">Ordinary mode uses the <code>sets</code> map from <span>[<a href="#MULTI" class="cite xref">MULTI</a>]</span> or <span>[<a href="#RFC8936" class="cite xref">RFC8936</a>]</span>. Each value is a complete serialized SET.<a href="#section-2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-2.2">
+          <p id="section-2-2.2.1">Envelope mode uses the <code>batch</code> member defined below. Support for ordinary multi-SET push or polling does not imply support for envelope mode.<a href="#section-2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-2-3">Peers MUST reject a mixed representation. They MUST NOT infer support from a successful HTTP status, silently downgrade, or send an envelope to an existing single-SET endpoint. Profiles requiring a signature on each SET MUST explicitly permit this alternative before it can be used.<a href="#section-2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="set-envelope">
+<section id="section-3">
+      <h2 id="name-set-envelope">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-set-envelope" class="section-name selfRef">SET Envelope</a>
+      </h2>
+<div id="protected-header-and-claims">
+<section id="section-3.1">
+        <h3 id="name-protected-header-and-claims">
+<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-protected-header-and-claims" class="section-name selfRef">Protected header and claims</a>
+        </h3>
+<p id="section-3.1-1">The media type of a signed SET Envelope is <code>application/set-envelope+jwt</code>. This profile uses the existing JOSE <code>typ</code> protected header parameter (<span>[<a href="#RFC7515" class="cite xref">RFC7515</a>]</span> Section 4.1.9) with the application prefix omitted. The Recipient MUST require the exact value <code>set-envelope+jwt</code> in the protected header and reject absent or different values, including <code>secevent+jwt</code>, before accepting any record. A payload member cannot satisfy this check. The media type identifies the compact token inside the transport's <code>batch</code> member. The HTTP wrapper media types in Sections 5 and 6 remain unchanged.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-2">The Issuer MUST produce one compact JWS (<span>[<a href="#RFC7515" class="cite xref">RFC7515</a>]</span>) over the UTF-8 encoding of the JSON object defined below. The protected header MUST contain <code>typ</code> equal to <code>set-envelope+jwt</code>, an agreed asymmetric signature <code>alg</code> and a <code>kid</code> identifying an issuer key. Unsecured JWTs, MACs, detached payloads and unencoded payloads are prohibited. The Issuer MUST be authorized to assert every record. A forwarding Transmitter cannot replace an original issuer's signature while preserving that issuer's provenance.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
+<p id="section-3.1-3">The payload MUST be one JSON object. It MUST contain <code>iss</code> and <code>aud</code> (each a nonempty string), <code>iat</code> (the NumericDate of envelope issuance) and <code>records</code> (a nonempty array of event records). It MAY contain <code>count</code>. No other outer members are permitted, including <code>jti</code>. Object member names MUST be unique. Member order is immaterial. Record order implies no processing order.<a href="#section-3.1-3" class="pilcrow">¶</a></p>
+<p id="section-3.1-4">If present, <code>count</code> MUST be a positive JSON integer equal to the number of elements in <code>records</code>. Each record counts once, regardless of the number of event URIs it contains. A Recipient MUST reject the entire envelope before acknowledging any record if the count is invalid or inconsistent. Recipients MUST enforce limits on the actual array length and body size independently of <code>count</code>. Empty exchanges use the transport's null batch. When regrouping records, recompute <code>count</code> or omit it.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="event-records-and-identifiers">
+<section id="section-3.2">
+        <h3 id="name-event-records-and-identifie">
+<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-event-records-and-identifie" class="section-name selfRef">Event records and identifiers</a>
+        </h3>
+<p id="section-3.2-1">Each record MUST contain a nonempty case-sensitive string <code>jti</code> and a nonempty <code>events</code> object. A record MUST NOT repeat <code>iss</code>, <code>aud</code> or <code>iat</code>, even with matching values. The Recipient uses the verified shared claims together with each record for validation. Each event URI maps to an object. Independent events MUST occupy separate records, even when their subjects or event types match. Records MAY carry <code>toe</code>, <code>txn</code> and claims allowed by the applicable profile. For Section 8 each record MUST include its own <code>sub_id</code>. The envelope-specific members <code>records</code> and <code>count</code> MUST NOT appear inside a record.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">The Issuer MUST allocate a unique <code>jti</code> per event record within the feed. The Transmitter MUST preserve that identifier and the complete record on retransmission, including when reordering, regrouping or re-signing. No prefix or batch-derived identifier is required. A corrected event after a terminal rejection MUST receive a fresh identifier.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+<p id="section-3.2-3">The Recipient MUST key replay state by configured issuer, authenticated feed context and record <code>jti</code>. Feed context comes from the delivery relationship, never from a new claim. Deployments MUST bind distinct replay domains to distinct signed audiences or issuer keys. Delivery paths for the same feed MUST share replay state. Only record identifiers may appear in <code>ack</code> or as keys in <code>setErrs</code>. Neither an HTTP request identifier nor a signature identifies an event.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="caep-example">
+<section id="section-3.3">
+        <h3 id="name-caep-example">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-caep-example" class="section-name selfRef">CAEP example</a>
+        </h3>
+<p id="section-3.3-1">The following envelope carries Session Revoked and Token Claims Change from <span>[<a href="#CAEP" class="cite xref">CAEP</a>]</span> Sections 3.1 and 3.2. The first event revokes session A. The second reports a new role for a different subject, a JWT identified by its issuer and token ID. The examples use CAEP's <code>event_timestamp</code> for occurrence time and omit the optional <code>toe</code>. The outer <code>iat</code> dates the envelope. The event definitions come from CAEP 1.0. This document proposes the batch format.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3.3-2">
+<pre>
+{"typ":"set-envelope+jwt","alg":"ES256","kid":"k1"}
+</pre><a href="#section-3.3-2" class="pilcrow">¶</a>
+</div>
+<div class="lang-json sourcecode" id="section-3.3-3">
+<pre>
+{
+  "iss": "https://issuer.example",
+  "aud": "https://receiver.example",
+  "iat": 1798632003,
+  "count": 2,
+  "records": [
+    {
+      "jti": "e-1",
+      "sub_id": {
+        "format": "opaque",
+        "id": "session-A"
+      },
+      "events": {
+        "https://schemas.openid.net/secevent/caep/event-type/session-revoked": {
+          "event_timestamp": 1798632000
+        }
+      }
+    },
+    {
+      "jti": "e-2",
+      "sub_id": {
+        "format": "jwt_id",
+        "iss": "https://issuer.example",
+        "jti": "token-B"
+      },
+      "events": {
+        "https://schemas.openid.net/secevent/caep/event-type/token-claims-change": {
+          "event_timestamp": 1798632001,
+          "claims": {
+            "role": "viewer"
+          }
+        }
+      }
+    }
+  ]
+}
+</pre><a href="#section-3.3-3" class="pilcrow">¶</a>
+</div>
+<p id="section-3.3-4">The Recipient acknowledges <code>e-1</code> and <code>e-2</code>. The nested <code>sub_id.jti</code> identifies the affected token and MUST NOT be used for acknowledgement or event deduplication. The restriction on repeated shared claims applies only to direct members of a record.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="validation-and-disposition">
+<section id="section-4">
+      <h2 id="name-validation-and-disposition">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-validation-and-disposition" class="section-name selfRef">Validation and disposition</a>
+      </h2>
+<ol start="1" type="1" class="normal type-1" id="section-4-1">
+<li id="section-4-1.1">
+          <p id="section-4-1.1.1">Authenticate the HTTP peer and authorize the feed. Bound the body before parsing. Reject malformed framing, duplicate JSON names and unsupported representations.<a href="#section-4-1.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-4-1.2">
+          <p id="section-4-1.2.1">For a nonempty batch, enforce the expected type and algorithm using local policy. Verify the signature over the original encoded input using a trusted key for the configured issuer. Validate the envelope, record array, optional count and limits per Section 3.1. Verify the shared issuer and audience against the authenticated delivery context and enforce the envelope age and future clock skew limits before trusting any ID.<a href="#section-4-1.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-4-1.3">
+          <p id="section-4-1.3.1">Before accepting any record, ensure every record in <code>records</code> is an object with a usable, distinct record ID and no repeated shared claims. Reject the entire envelope for a failure through this step. Never acknowledge IDs obtained from an unverified payload.<a href="#section-4-1.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-4-1.4">
+          <p id="section-4-1.4.1">Validate each remaining record independently against Section 3.2 and its authorized event profile, including subject, timing and event payload. Apply <span>[<a href="#RFC8935" class="cite xref">RFC8935</a>]</span> Section 2 validation to the record claims with the verified batch signature supplying issuer authentication. An invalid event payload affects only that record. A valid record MUST NOT be rejected solely because another record fails this step.<a href="#section-4-1.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-4-1.5">
+          <p id="section-4-1.5.1">Durably accept a valid unit before reporting success. Persist each terminal outcome with the issuer, feed and unit ID. A duplicate with the same content MUST return its previous outcome without repeating application processing. Conflicting content under an existing ID MUST NOT replace the original. Reject the conflicting delivery, log the conflict and reconcile out of band. Implementations MUST check for known conflicts before committing any new outcome in that delivery.<a href="#section-4-1.5.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<p id="section-4-2">An acknowledgement covers validation and custody. Subsequent business decisions, such as whether a session existed, MUST NOT be reported as delivery errors. Recipients SHOULD report outcomes promptly. A temporarily unavailable Recipient can defer an outcome while it retains the pending unit.<a href="#section-4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="multiple-event-push">
+<section id="section-5">
+      <h2 id="name-multiple-event-push">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-multiple-event-push" class="section-name selfRef">Multiple-event push</a>
+      </h2>
+<div id="request">
+<section id="section-5.1">
+        <h3 id="name-request">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-request" class="section-name selfRef">Request</a>
+        </h3>
+<p id="section-5.1-1">A push Recipient MUST provide a dedicated HTTPS POST endpoint. As in <span>[<a href="#MULTI" class="cite xref">MULTI</a>]</span>, a Transmitter MUST send <code>Content-Type: application/secevents+json</code> and <code>Accept: application/json</code>. It MAY send <code>Accept-Language</code>. This use of the proposed <span>[<a href="#MULTI" class="cite xref">MULTI</a>]</span> media type requires explicit agreement on the extension. HTTP examples omit framing and credentials. Angle-bracket strings stand for complete compact tokens.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.1-2">
+<pre>
+POST /push/batch HTTP/1.1
+Host: receiver.example
+Content-Type: application/secevents+json
+Accept: application/json
+Accept-Language: en
+
+{"batch":"&lt;compact JWS for the example envelope&gt;"}
+</pre><a href="#section-5.1-2" class="pilcrow">¶</a>
+</div>
+<p id="section-5.1-3">Ordinary mode requires a <code>sets</code> object mapping each SET's exact <code>jti</code> to its serialized value. Validate each map key against the corresponding SET. Envelope mode requires exactly one <code>batch</code> member containing one compact JWS string or JSON null. This limits each nonempty envelope request to one signature.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-5.1-4">
+<pre>
+{"sets":{"s1":"&lt;SET s1&gt;","s2":"&lt;SET s2&gt;"}}
+</pre><a href="#section-5.1-4" class="pilcrow">¶</a>
+</div>
+<p id="section-5.1-5">For an empty exchange send <code>{"sets":{}}</code> in ordinary mode or <code>{"batch":null}</code> in envelope mode. While outcomes remain pending the Transmitter SHOULD periodically send empty exchanges during idle periods. Empty exchanges require the same HTTP authentication and authorization. They carry no event and need no issuer signature.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="accepted-request">
+<section id="section-5.2">
+        <h3 id="name-accepted-request">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-accepted-request" class="section-name selfRef">Accepted request</a>
+        </h3>
+<p id="section-5.2-1">The Recipient MUST return HTTP 202 with <code>Content-Type: application/json</code> for an accepted request, including an empty exchange. The required <code>ack</code> array contains successful unit IDs and MAY be empty. Optional <code>setErrs</code> maps rejected unit IDs to objects containing required string <code>err</code> and optional string <code>description</code>. An ID MUST occur at most once across both collections. Only record IDs are used in envelope mode. A 202 alone settles no unit.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.2-2">
+<pre>
+HTTP/1.1 202 Accepted
+Content-Type: application/json
+
+{"ack":["e-1"]}
+</pre><a href="#section-5.2-2" class="pilcrow">¶</a>
+</div>
+<p id="section-5.2-3">A later empty exchange can return the following result if e-2 was also accepted after validation.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-5.2-4">
+<pre>
+{"ack":["e-2"]}
+</pre><a href="#section-5.2-4" class="pilcrow">¶</a>
+</div>
+<p id="section-5.2-5">Alternatively, if the second record lacked a required subject, the response could be as follows.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.2-6">
+<pre>
+HTTP/1.1 202 Accepted
+Content-Type: application/json
+Content-Language: en
+
+{"ack":["e-1"],"setErrs":{"e-2":{
+  "err":"invalid_request","description":"Missing subject"
+}}}
+</pre><a href="#section-5.2-6" class="pilcrow">¶</a>
+</div>
+<p id="section-5.2-7">Results MAY refer to earlier requests on the same authenticated feed. The Transmitter MUST ignore unknown IDs and MUST NOT settle pending units using a malformed or contradictory response. Use applicable <span>[<a href="#RFC8935" class="cite xref">RFC8935</a>]</span> Section 2.4 codes. Authentication and access failures apply to the exchange and MUST NOT appear in <code>setErrs</code>.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
+<p id="section-5.2-8">If descriptions are supplied, the response MUST identify their language with Content-Language. Honor Accept-Language when supported and otherwise use English. Avoid subject identifiers and implementation details.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="rejected-request">
+<section id="section-5.3">
+        <h3 id="name-rejected-request">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-rejected-request" class="section-name selfRef">Rejected request</a>
+        </h3>
+<p id="section-5.3-1">For whole-request failure, return an appropriate HTTP error and no unit dispositions. The Recipient SHOULD provide <span>[<a href="#RFC9457" class="cite xref">RFC9457</a>]</span> problem details using <code>application/problem+json</code>. The optional <code>err</code> extension carries a short code. Use 400 for malformed requests or invalid envelopes, 401 with an applicable challenge for failed authentication, 403 for denied access, 413 for capacity violations and 415 for unsupported media. Applicable codes include <code>invalid_request</code>, <code>authentication_failed</code>, <code>access_denied</code> and <code>too_many_sets</code>. Use 429 or 503 for temporary overload and honor Retry-After when present.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.3-2">
+<pre>
+HTTP/1.1 413 Content Too Large
+Content-Type: application/problem+json
+
+{"title":"Record limit exceeded","status":413,
+ "err":"too_many_sets"}
+</pre><a href="#section-5.3-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="poll-delivery">
+<section id="section-6">
+      <h2 id="name-poll-delivery">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-poll-delivery" class="section-name selfRef">Poll delivery</a>
+      </h2>
+<p id="section-6-1">The Recipient POSTs JSON over HTTPS to the configured polling endpoint with Content-Type and Accept set to application/json. Ordinary mode follows <span>[<a href="#RFC8936" class="cite xref">RFC8936</a>]</span> unchanged. Envelope mode uses its request parameters with the following explicit changes. All outcome IDs refer to records. The Transmitter MUST authenticate and authorize the Recipient before applying any outcomes. Invalid request framing or contradictory outcomes invalidate the request before any state change.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-6-2">
+<pre>
+{"maxEvents":2,"returnImmediately":true}
+</pre><a href="#section-6-2" class="pilcrow">¶</a>
+</div>
+<p id="section-6-3">A successful poll returns HTTP 200 with an application/json body. The required <code>batch</code> replaces <code>sets</code>. The optional boolean <code>moreAvailable</code> defaults to false and indicates further outstanding units available beyond this response.<a href="#section-6-3" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-6-4">
+<pre>
+{"batch":"&lt;compact JWS for the example envelope&gt;","moreAvailable":true}
+</pre><a href="#section-6-4" class="pilcrow">¶</a>
+</div>
+<p id="section-6-5">The Recipient reports outcomes in subsequent polls using the same <code>ack</code> and <code>setErrs</code> semantics as push. Both members are optional here. The following acknowledgement-only request settles one record and leaves the other pending.<a href="#section-6-5" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-6-6">
+<pre>
+{"ack":["e-1"],"maxEvents":0}
+</pre><a href="#section-6-6" class="pilcrow">¶</a>
+</div>
+<div class="lang-json sourcecode" id="section-6-7">
+<pre>
+{"batch":null,"moreAvailable":true}
+</pre><a href="#section-6-7" class="pilcrow">¶</a>
+</div>
+<p id="section-6-8">A nonnegative integer <code>maxEvents</code> bounds the number of records returned, including retries. Omission imposes no additional limit beyond configured capacity. Zero MUST cause an immediate empty response after processing outcomes. A true <code>returnImmediately</code> requests short polling. Otherwise the server MAY wait up to the agreed long-poll timeout. On timeout without events it returns a null batch. A server MUST NOT delay an acknowledgement-only response waiting for new events.<a href="#section-6-8" class="pilcrow">¶</a></p>
+<p id="section-6-9">If the returned envelope fails whole-envelope validation, the Recipient MUST discard it and MUST NOT send record dispositions for it. Previously submitted outcomes may already have been applied. Repeat them safely if uncertain. The Transmitter retains unresolved units under Section 7. Repeated failures SHOULD trigger a pause and operator notification. There is no negative acknowledgement for the entire envelope in this version. Poll request failures follow <span>[<a href="#RFC8936" class="cite xref">RFC8936</a>]</span>. A server unable to fit even one eligible record SHOULD report a configuration failure using 409 problem details and alert the operator, avoiding an endless empty poll.<a href="#section-6-9" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="reliability-flow-control-and-retention">
+<section id="section-7">
+      <h2 id="name-reliability-flow-control-an">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-reliability-flow-control-an" class="section-name selfRef">Reliability, flow control and retention</a>
+      </h2>
+<p id="section-7-1">The Transmitter MUST track outstanding units separately for each Recipient and feed. The following rules apply to push and to selection for subsequent polls.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7-2.1">
+          <p id="section-7-2.1.1"><strong>Pending.</strong> Omission from both outcome collections leaves the unit pending. After a reasonable response interval the Transmitter SHOULD retry. It MUST continue delivery attempts until a terminal outcome or the agreed attempt or retention limit. For polling, delivery opportunities depend on the Recipient polling again.<a href="#section-7-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-2.2">
+          <p id="section-7-2.2.1"><strong>Accepted.</strong> On <code>ack</code>, the Recipient assumes responsibility for any required retention. The Transmitter may release the unit.<a href="#section-7-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-2.3">
+          <p id="section-7-2.3.1"><strong>Rejected.</strong> A <code>setErrs</code> entry ends delivery for that ID. A corrected reissue MUST use a fresh unit ID. No terminal ID may be sent again intentionally. Late duplicate outcomes are harmless.<a href="#section-7-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-2.4">
+          <p id="section-7-2.4.1"><strong>Exhausted.</strong> On reaching a configured attempt, age or storage ceiling the Transmitter MAY discard unresolved units. It SHOULD record the loss and notify the operator. This protocol does not guarantee exactly-once processing.<a href="#section-7-2.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-7-3">For a lost response, retry unchanged units with the same IDs. A Transmitter MAY replay an identical still-valid envelope if all its records remain pending. Otherwise it MUST sign a fresh envelope containing only pending records. An unchanged compact JWS retains its original <code>iat</code>. A newly issued envelope MUST use its own issuance time and preserve the original issuer, audience and all inner fields, including <code>jti</code> and any <code>toe</code>. Regrouping MUST NOT restart the retry horizon. For example, after e-1 succeeds and e-2 remains pending, the next envelope can contain only e-2. If e-2 instead received a terminal error, a correction could use e-3. Recipients MUST retain deduplication state across regrouping for at least the retry horizon plus permitted clock skew and maximum accepted envelope age.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-4">Peers SHOULD agree offline on maximum attempts, retry intervals, count, bytes, queue lifetime and delay before flushing. Transmitters SHOULD disclose local ceilings. Recipients SHOULD document limits on both delivery units and total body octets. The Transmitter MUST obey communicated limits in both directions. Count the complete UTF-8 JSON body before content coding, including the serialized token and framing within JSON. This version disallows HTTP content coding. A poll response is subject to the Recipient's configured byte ceiling even if maxEvents would allow more.<a href="#section-7-4" class="pilcrow">¶</a></p>
+<p id="section-7-5">After 413, reduce the batch and sign each new grouping. If one unit alone exceeds capacity, isolate it and report the configuration problem. Never truncate an event. Back off with jitter after transient failures. Correct authorization or structural errors before retrying. Do not allow one failing unit to indefinitely obstruct unrelated delivery.<a href="#section-7-5" class="pilcrow">¶</a></p>
+<p id="section-7-6">Flush when the next unit would exceed capacity, the count threshold is reached, or the oldest unit reaches its latency budget, whichever occurs first. Transmitters MUST NOT delay urgent signals to fill a batch. A high-priority revocation can be sent alone.<a href="#section-7-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="application-to-shared-signals">
+<section id="section-8">
+      <h2 id="name-application-to-shared-signa">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-application-to-shared-signa" class="section-name selfRef">Application to Shared Signals</a>
+      </h2>
+<p id="section-8-1">An SSF binding would associate the authenticated delivery context with the stream identifier and validate the configured issuer and audience. Each record carries the primary subject at the top level of the record claims using <code>sub_id</code>. Apply event selection, subject filtering and authorization independently before grouping records. A complex identifier still describes the subject of its own record. No correlation between records is implied.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-2">An SSF deployment MUST explicitly agree to this binding and any changes to profile signature requirements. Existing delivery method identifiers alone do not convey consent. Until a binding defines verification behavior, peers SHOULD keep stream verification on an agreed conventional path. This document defines no SSF metadata or discovery extensions.<a href="#section-8-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-9">
+      <h2 id="name-security-considerations">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-security-considerations" class="section-name selfRef">Security considerations</a>
+      </h2>
+<p id="section-9-1">Use HTTPS with current TLS practices (<span>[<a href="#RFC9325" class="cite xref">RFC9325</a>]</span>). The client MUST validate the intended server identity and certificate before disclosing events, credentials or outcomes. Both endpoints MUST authenticate and authorize their peer, including for empty exchanges. Mechanisms such as mutual TLS or scoped access tokens are deployment choices. A JWS does not authenticate the party sending acknowledgements.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<p id="section-9-2">Follow <span>[<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>. Use mutually exclusive validation rules for envelopes, individual SETs, access tokens and identity tokens. Reject unexpected types, algorithms, keys and unsupported critical headers. Never fetch keys from token-selected locations. Bound key lookups, signatures per interval, nesting, field lengths, decoded size and queue depth. Maintain verification keys through the agreed delivery window subject to revocation policy.<a href="#section-9-2" class="pilcrow">¶</a></p>
+<p id="section-9-3">A valid signature covers the entire original JWS payload. Reordering, splitting or editing records requires a new signature from an authorized issuer. A Recipient MUST NOT treat a detached record as independently signed. On replay, verify the envelope and return stored dispositions without repeating side effects. The outer <code>iat</code> dates the envelope only. It MUST NOT be used as the event occurrence time or included in replay keys or record content comparisons. If occurrence time is needed, use the inner <code>toe</code> or the event profile’s timestamp. Without either, event age cannot be inferred from a fresh signature. Atomically reserve each unseen ID before processing. Concurrent retries MUST wait for the stored outcome or remain pending.<a href="#section-9-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="privacy-considerations">
+<section id="section-10">
+      <h2 id="name-privacy-considerations">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy considerations</a>
+      </h2>
+<p id="section-10-1">A batch reveals co-occurrence and may expose unrelated subjects during logging, forwarding, audit or deletion. Group only records with compatible access controls, retention and disclosure policies. Do not cross tenants or audiences. Minimize retention of complete batches and restrict access to replay caches. Where separate audit or deletion obligations conflict, use individually signed SETs. Signatures provide no confidentiality. Avoid raw payloads in logs and diagnostic responses.<a href="#section-10-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana-considerations">
+<section id="section-11">
+      <h2 id="name-iana-considerations">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA considerations</a>
+      </h2>
+<div id="set-envelope-media-type">
+<section id="section-11.1">
+        <h3 id="name-set-envelope-media-type">
+<a href="#section-11.1" class="section-number selfRef">11.1. </a><a href="#name-set-envelope-media-type" class="section-name selfRef">SET Envelope media type</a>
+        </h3>
+<p id="section-11.1-1">IANA is requested to register the following entry in the Media Types registry under application, following <span>[<a href="#RFC6838" class="cite xref">RFC6838</a>]</span> Section 5.6. This template describes the intended permanent registration. A provisional request under Section 5.2.1 is a separate step during development.<a href="#section-11.1-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-1">
+          <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Field</th>
+              <th class="text-left" rowspan="1" colspan="1">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Type name</td>
+              <td class="text-left" rowspan="1" colspan="1">application</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Subtype name</td>
+              <td class="text-left" rowspan="1" colspan="1">set-envelope+jwt</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Required parameters</td>
+              <td class="text-left" rowspan="1" colspan="1">None</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Optional parameters</td>
+              <td class="text-left" rowspan="1" colspan="1">None</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Encoding considerations</td>
+              <td class="text-left" rowspan="1" colspan="1">Binary. A compact JWS can exceed 998 octets on a single line.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Security considerations</td>
+              <td class="text-left" rowspan="1" colspan="1">Sections 4 and 9, including type separation and replay protection</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Interoperability considerations</td>
+              <td class="text-left" rowspan="1" colspan="1">Section 2. Both parties must explicitly select envelope mode.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Published specification</td>
+              <td class="text-left" rowspan="1" colspan="1">This document, Section 3</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Applications that use this media type</td>
+              <td class="text-left" rowspan="1" colspan="1">Security event issuers, transmitters and recipients using push or poll delivery</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Fragment identifier considerations</td>
+              <td class="text-left" rowspan="1" colspan="1">None</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Additional information</td>
+              <td class="text-left" rowspan="1" colspan="1">No deprecated aliases, magic numbers, filename extensions or Macintosh file type codes</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Person and email address for further information</td>
+              <td class="text-left" rowspan="1" colspan="1">Apoorva Deshpande, apoorva.deshpande@okta.com</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Intended usage</td>
+              <td class="text-left" rowspan="1" colspan="1">COMMON</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Restrictions on usage</td>
+              <td class="text-left" rowspan="1" colspan="1">None</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Author</td>
+              <td class="text-left" rowspan="1" colspan="1">Apoorva Deshpande</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Change controller</td>
+              <td class="text-left" rowspan="1" colspan="1">IETF upon publication on the IETF stream</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Provisional registration</td>
+              <td class="text-left" rowspan="1" colspan="1">No (permanent template)</td>
+            </tr>
+          </tbody>
+        </table>
+</section>
+</div>
+<div id="other-registries">
+<section id="section-11.2">
+        <h3 id="name-other-registries">
+<a href="#section-11.2" class="section-number selfRef">11.2. </a><a href="#name-other-registries" class="section-name selfRef">Other registries</a>
+        </h3>
+<p id="section-11.2-1">This document reuses the JOSE header parameter <code>typ</code> and the structured syntax suffix <code>+jwt</code>. No new JOSE header parameter or suffix is requested. The envelope claims <code>records</code> and <code>count</code> remain provisional pending separate review. The push wrapper media type is defined by <span>[<a href="#MULTI" class="cite xref">MULTI</a>]</span>.<a href="#section-11.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-12">
+      <h2 id="name-references">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-12.1">
+        <h3 id="name-normative-references">
+<a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="MULTI">[MULTI]</dt>
+        <dd>
+<span class="refAuthor">A. Deshpande and A. Parecki</span>, <span class="refTitle">"Push-Based Delivery For Multiple Security Event Tokens (SET) Using HTTP, revision 05"</span>, <span>n.d.</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-deshpande-secevent-http-multi-set-push-05">https://datatracker.ietf.org/doc/html/draft-deshpande-secevent-http-multi-set-push-05</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6838">[RFC6838]</dt>
+        <dd>
+<span class="refAuthor">Freed, N.</span>, <span class="refAuthor">Klensin, J.</span>, and <span class="refAuthor">T. Hansen</span>, <span class="refTitle">"Media Type Specifications and Registration Procedures"</span>, <span class="seriesInfo">BCP 13</span>, <span class="seriesInfo">RFC 6838</span>, <span class="seriesInfo">DOI 10.17487/RFC6838</span>, <time datetime="2013-01" class="refDate">January 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6838">https://www.rfc-editor.org/rfc/rfc6838</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7515">[RFC7515]</dt>
+        <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Signature (JWS)"</span>, <span class="seriesInfo">RFC 7515</span>, <span class="seriesInfo">DOI 10.17487/RFC7515</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7515">https://www.rfc-editor.org/rfc/rfc7515</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7519">[RFC7519]</dt>
+        <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Token (JWT)"</span>, <span class="seriesInfo">RFC 7519</span>, <span class="seriesInfo">DOI 10.17487/RFC7519</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7519">https://www.rfc-editor.org/rfc/rfc7519</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+        <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8259">[RFC8259]</dt>
+        <dd>
+<span class="refAuthor">Bray, T., Ed.</span>, <span class="refTitle">"The JavaScript Object Notation (JSON) Data Interchange Format"</span>, <span class="seriesInfo">STD 90</span>, <span class="seriesInfo">RFC 8259</span>, <span class="seriesInfo">DOI 10.17487/RFC8259</span>, <time datetime="2017-12" class="refDate">December 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8259">https://www.rfc-editor.org/rfc/rfc8259</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8417">[RFC8417]</dt>
+        <dd>
+<span class="refAuthor">Hunt, P., Ed.</span>, <span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Denniss, W.</span>, and <span class="refAuthor">M. Ansari</span>, <span class="refTitle">"Security Event Token (SET)"</span>, <span class="seriesInfo">RFC 8417</span>, <span class="seriesInfo">DOI 10.17487/RFC8417</span>, <time datetime="2018-07" class="refDate">July 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8417">https://www.rfc-editor.org/rfc/rfc8417</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8725">[RFC8725]</dt>
+        <dd>
+<span class="refAuthor">Sheffer, Y.</span>, <span class="refAuthor">Hardt, D.</span>, and <span class="refAuthor">M. Jones</span>, <span class="refTitle">"JSON Web Token Best Current Practices"</span>, <span class="seriesInfo">BCP 225</span>, <span class="seriesInfo">RFC 8725</span>, <span class="seriesInfo">DOI 10.17487/RFC8725</span>, <time datetime="2020-02" class="refDate">February 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8725">https://www.rfc-editor.org/rfc/rfc8725</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8935">[RFC8935]</dt>
+        <dd>
+<span class="refAuthor">Backman, A., Ed.</span>, <span class="refAuthor">Jones, M., Ed.</span>, <span class="refAuthor">Scurtescu, M.</span>, <span class="refAuthor">Ansari, M.</span>, and <span class="refAuthor">A. Nadalin</span>, <span class="refTitle">"Push-Based Security Event Token (SET) Delivery Using HTTP"</span>, <span class="seriesInfo">RFC 8935</span>, <span class="seriesInfo">DOI 10.17487/RFC8935</span>, <time datetime="2020-11" class="refDate">November 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8935">https://www.rfc-editor.org/rfc/rfc8935</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8936">[RFC8936]</dt>
+        <dd>
+<span class="refAuthor">Backman, A., Ed.</span>, <span class="refAuthor">Jones, M., Ed.</span>, <span class="refAuthor">Scurtescu, M.</span>, <span class="refAuthor">Ansari, M.</span>, and <span class="refAuthor">A. Nadalin</span>, <span class="refTitle">"Poll-Based Security Event Token (SET) Delivery Using HTTP"</span>, <span class="seriesInfo">RFC 8936</span>, <span class="seriesInfo">DOI 10.17487/RFC8936</span>, <time datetime="2020-11" class="refDate">November 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8936">https://www.rfc-editor.org/rfc/rfc8936</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9110">[RFC9110]</dt>
+        <dd>
+<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="seriesInfo">STD 97</span>, <span class="seriesInfo">RFC 9110</span>, <span class="seriesInfo">DOI 10.17487/RFC9110</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9110">https://www.rfc-editor.org/rfc/rfc9110</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9325">[RFC9325]</dt>
+        <dd>
+<span class="refAuthor">Sheffer, Y.</span>, <span class="refAuthor">Saint-Andre, P.</span>, and <span class="refAuthor">T. Fossati</span>, <span class="refTitle">"Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)"</span>, <span class="seriesInfo">BCP 195</span>, <span class="seriesInfo">RFC 9325</span>, <span class="seriesInfo">DOI 10.17487/RFC9325</span>, <time datetime="2022-11" class="refDate">November 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9325">https://www.rfc-editor.org/rfc/rfc9325</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9457">[RFC9457]</dt>
+      <dd>
+<span class="refAuthor">Nottingham, M.</span>, <span class="refAuthor">Wilde, E.</span>, and <span class="refAuthor">S. Dalal</span>, <span class="refTitle">"Problem Details for HTTP APIs"</span>, <span class="seriesInfo">RFC 9457</span>, <span class="seriesInfo">DOI 10.17487/RFC9457</span>, <time datetime="2023-07" class="refDate">July 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9457">https://www.rfc-editor.org/rfc/rfc9457</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-12.2">
+        <h3 id="name-informative-references">
+<a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="CAEP">[CAEP]</dt>
+        <dd>
+<span class="refAuthor">OpenID Foundation</span>, <span class="refTitle">"OpenID Continuous Access Evaluation Profile 1.0"</span>, <span>n.d.</span>, <span>&lt;<a href="https://openid.net/specs/openid-caep-1_0.html">https://openid.net/specs/openid-caep-1_0.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="FIPS204">[FIPS204]</dt>
+        <dd>
+<span class="refAuthor">NIST</span>, <span class="refTitle">"Module-Lattice-Based Digital Signature Standard"</span>, <span>n.d.</span>, <span>&lt;<a href="https://doi.org/10.6028/NIST.FIPS.204">https://doi.org/10.6028/NIST.FIPS.204</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="SSF">[SSF]</dt>
+      <dd>
+<span class="refAuthor">OpenID Foundation</span>, <span class="refTitle">"OpenID Shared Signals Framework 1.0"</span>, <span>n.d.</span>, <span>&lt;<a href="https://openid.net/specs/openid-sharedsignals-framework-1_0.html">https://openid.net/specs/openid-sharedsignals-framework-1_0.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="questions-for-working-group-review">
+<section id="appendix-A">
+      <h2 id="name-questions-for-working-group">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-questions-for-working-group" class="section-name selfRef">Questions for working group review</a>
+      </h2>
+<ol start="1" type="1" class="normal type-1" id="appendix-A-1">
+<li id="appendix-A-1.1">
+          <p id="appendix-A-1.1.1">Should the envelope be standardized independently of its two delivery bindings so that <span>[<a href="#MULTI" class="cite xref">MULTI</a>]</span> can advance on its own?<a href="#appendix-A-1.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-A-1.2">
+          <p id="appendix-A-1.2.1">Can all deployments provide distinct audiences or verification keys for separate replay domains?<a href="#appendix-A-1.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-A-1.3">
+          <p id="appendix-A-1.3.1">Should a polling response include an opaque transport receipt outside the signed token to report an unverifiable batch without trusting any JWT claims?<a href="#appendix-A-1.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-A-1.4">
+          <p id="appendix-A-1.4.1">Should count and byte limits be advertised through SSF stream configuration? Which limits are directional?<a href="#appendix-A-1.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-A-1.5">
+          <p id="appendix-A-1.5.1">Is independent evidence for one record a requirement? If so, is retaining ordinary mode sufficient?<a href="#appendix-A-1.5.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+</section>
+</div>
+<div id="acknowledgements">
+<section id="appendix-B">
+      <h2 id="name-acknowledgements">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-acknowledgements" class="section-name selfRef">Acknowledgements</a>
+      </h2>
+<p id="appendix-B-1">The transport design builds on work with Aaron Parecki. Thomas Darimont suggested amortizing signature overhead in the Shared Signals discussion. TomSatoGH highlighted the need to preserve individual outcomes and the trade-off for independent proof.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<p id="appendix-B-2">Discussion originated in <a href="https://github.com/openid/sharedsignals/issues/373">Shared Signals issue 373</a>.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-C">
+      <h2 id="name-authors-address">
+<a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Apoorva Deshpande</span></div>
+<div dir="auto" class="left"><span class="org">Okta</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:apoorva.deshpande@okta.com" class="email">apoorva.deshpande@okta.com</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
